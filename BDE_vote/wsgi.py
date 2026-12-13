@@ -1,5 +1,5 @@
 """
-WSGI config for BDE_vote project.
+WSGI config for bde_vote project.
 
 It exposes the WSGI callable as a module-level variable named ``application``.
 
@@ -11,6 +11,6 @@ import os
 
 from django.core.wsgi import get_wsgi_application
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'BDE_vote.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'bde_vote.settings')
 
 application = get_wsgi_application()

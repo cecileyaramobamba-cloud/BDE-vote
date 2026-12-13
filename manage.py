@@ -6,7 +6,7 @@ import sys
 
 def main():
     """Run administrative tasks."""
-    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'BDE_vote.settings')
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'bde_vote.settings')
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:
