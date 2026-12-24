@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Vote enregistré{% endblock %}
+
+{% block content %}
+<div class="alert alert-success" role="alert">
+    <h4 class="alert-heading">✅ Merci, votre vote a été enregistré.</h4>
+    <p class="mb-0">
+        Votre vote est <strong>définitif</strong> et <strong>secret</strong>.
+        Aucune information sur votre choix n'est conservée avec votre identité.
+    </p>
+</div>
+
+<div class="d-flex gap-2">
+    <a href="{% url 'home' %}" class="btn btn-primary">Retour à l'accueil</a>
+    <a href="{% url 'logout' %}" class="btn btn-outline-secondary">Se déconnecter</a>
+</div>
+{% endblock %}

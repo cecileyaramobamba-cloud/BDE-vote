@@ -5,13 +5,13 @@ from elections.models import Election
 
 
 class ListeCandidate(models.Model):
-    """Une liste candidate à une élection (ex: « Ensemble pour le BDE »)."""
+    """Une liste candidate à une élection."""
 
     class Statut(models.TextChoices):
         BROUILLON = 'brouillon', 'Brouillon'
-        SOUMISE   = 'soumise',   'Soumise'
-        VALIDEE   = 'validee',   'Validée'
-        REJETEE   = 'rejetee',   'Rejetée'
+        SOUMISE = 'soumise', 'Soumise'
+        VALIDEE = 'validee', 'Validée'
+        REJETEE = 'rejetee', 'Rejetée'
 
     election = models.ForeignKey(
         Election,
@@ -53,8 +53,15 @@ class ListeCandidate(models.Model):
         help_text="À remplir uniquement si le statut est « Rejetée ».",
     )
 
-    cree_le = models.DateTimeField(auto_now_add=True, verbose_name="Créée le")
-    modifie_le = models.DateTimeField(auto_now=True, verbose_name="Modifiée le")
+    cree_le = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name="Créée le"
+    )
+
+    modifie_le = models.DateTimeField(
+        auto_now=True,
+        verbose_name="Modifiée le"
+    )
 
     class Meta:
         verbose_name = "Liste candidate"
@@ -76,17 +83,21 @@ class ListeCandidate(models.Model):
 
     def clean(self):
         """Validation métier."""
+
         if self.statut == self.Statut.REJETEE and not self.motif_rejet.strip():
             raise ValidationError({
-                'motif_rejet': "Un motif est obligatoire lorsqu'une liste est rejetée."
+                'motif_rejet':
+                "Un motif est obligatoire lorsqu'une liste est rejetée."
             })
 
-        # Un directeur ne peut pas être membre d'une autre liste de la même élection
+        # Un directeur ne peut pas être membre d'une autre liste
+        # de la même élection.
         if self.pk and self.directeur_id:
             autres = MembreListe.objects.filter(
                 liste__election=self.election,
                 utilisateur=self.directeur,
             ).exclude(liste=self)
+
             if autres.exists():
                 raise ValidationError({
                     'directeur':
@@ -100,15 +111,22 @@ class ListeCandidate(models.Model):
     @property
     def peut_etre_modifiee(self) -> bool:
         """Modifiable uniquement en brouillon ou si rejetée."""
-        return self.statut in (self.Statut.BROUILLON, self.Statut.REJETEE)
+
+        return self.statut in (
+            self.Statut.BROUILLON,
+            self.Statut.REJETEE
+        )
 
     @property
     def peut_etre_soumise(self) -> bool:
         """Soumissible si brouillon, complète et campagne ouverte."""
+
         if self.statut != self.Statut.BROUILLON:
             return False
+
         if not self.election.est_ouverte_aux_candidatures:
             return False
+
         return self.membres.exists() and hasattr(self, 'programme')
 
     @property
@@ -117,22 +135,54 @@ class ListeCandidate(models.Model):
 
 
 class Programme(models.Model):
-    """Programme électoral d'une liste (relation 1-1)."""
+    """Programme électoral d'une liste candidate."""
+
+    class Statut(models.TextChoices):
+        BROUILLON = 'brouillon', 'Brouillon'
+        SOUMIS = 'soumis', 'Soumis à validation'
+        VALIDE = 'valide', 'Validé'
+        A_CORRIGER = 'a_corriger', 'À corriger'
 
     liste = models.OneToOneField(
         ListeCandidate,
         on_delete=models.CASCADE,
-        related_name='programme',
-        verbose_name="Liste",
+        related_name='programme'
     )
 
-    contenu = models.TextField(
-        verbose_name="Contenu du programme",
-        help_text="Détaillez les propositions de la liste.",
+    resume = models.TextField(
+        verbose_name="Résumé",
+        blank=True
     )
 
-    cree_le = models.DateTimeField(auto_now_add=True, verbose_name="Créé le")
-    modifie_le = models.DateTimeField(auto_now=True, verbose_name="Modifié le")
+    axes = models.TextField(
+        verbose_name="Axes principaux",
+        blank=True
+    )
+
+    document_pdf = models.FileField(
+        upload_to='programmes/',
+        blank=True,
+        null=True,
+        verbose_name="Document PDF"
+    )
+
+    statut = models.CharField(
+        max_length=20,
+        choices=Statut.choices,
+        default=Statut.BROUILLON
+    )
+
+    commentaire_admin = models.TextField(
+        blank=True
+    )
+
+    cree_le = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    modifie_le = models.DateTimeField(
+        auto_now=True
+    )
 
     class Meta:
         verbose_name = "Programme"
@@ -144,6 +194,7 @@ class Programme(models.Model):
     @property
     def est_modifiable(self) -> bool:
         """Modifiable tant que le vote n'a pas commencé."""
+
         return self.liste.election.statut in (
             Election.Statut.BROUILLON,
             Election.Statut.CAMPAGNE,
@@ -154,11 +205,11 @@ class MembreListe(models.Model):
     """Un membre d'une liste candidate."""
 
     class Poste(models.TextChoices):
-        PRESIDENT      = 'president',      'Président'
+        PRESIDENT = 'president', 'Président'
         VICE_PRESIDENT = 'vice_president', 'Vice-président'
-        TRESORIER      = 'tresorier',      'Trésorier'
-        SECRETAIRE     = 'secretaire',     'Secrétaire'
-        MEMBRE         = 'membre',         'Membre'
+        TRESORIER = 'tresorier', 'Trésorier'
+        SECRETAIRE = 'secretaire', 'Secrétaire'
+        MEMBRE = 'membre', 'Membre'
 
     liste = models.ForeignKey(
         ListeCandidate,
@@ -203,16 +254,22 @@ class MembreListe(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.utilisateur.username} ({self.get_poste_display()}) — {self.liste.nom}"
+        return (
+            f"{self.utilisateur.username} "
+            f"({self.get_poste_display()}) — {self.liste.nom}"
+        )
 
     def clean(self):
         """Un utilisateur ne peut être dans qu'une seule liste par élection."""
+
         if not self.utilisateur_id or not self.liste_id:
             return
+
         autres = MembreListe.objects.filter(
             liste__election=self.liste.election,
             utilisateur=self.utilisateur,
         ).exclude(pk=self.pk)
+
         if autres.exists():
             raise ValidationError({
                 'utilisateur':

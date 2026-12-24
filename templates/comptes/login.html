@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Connexion{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-dark text-white text-center">
+        <h4 class="mb-0">Connexion à BDE-Vote</h4>
+      </div>
+      <div class="card-body">
+        {% if form.errors %}
+          <div class="alert alert-danger">
+            Identifiants incorrects. Vérifiez votre nom d'utilisateur et votre mot de passe.
+            {% if form.non_field_errors %}
+              <br>{{ form.non_field_errors }}
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label for="id_username" class="form-label">Nom d'utilisateur</label>
+            <input type="text" name="username" id="id_username"
+                   class="form-control" value="{{ form.username.value|default:'' }}" required autofocus>
+          </div>
+          <div class="mb-3">
+            <label for="id_password" class="form-label">Mot de passe</label>
+            <input type="password" name="password" id="id_password"
+                   class="form-control" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+          <input type="hidden" name="next" value="{{ next }}">
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

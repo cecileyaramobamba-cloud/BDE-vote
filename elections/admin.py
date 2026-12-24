@@ -1,6 +1,16 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Election
+from .models import Election, InscriptionElectorale
+
+
+class InscriptionElectoraleInline(admin.TabularInline):
+    """Affiche les inscrits directement dans la fiche de l'élection."""
+    model = InscriptionElectorale
+    extra = 0
+    fields = ('etudiant', 'a_vote', 'inscrit_le')
+    readonly_fields = ('inscrit_le',)
+    autocomplete_fields = ('etudiant',)
+    ordering = ('etudiant__username',)
 
 
 @admin.register(Election)
@@ -25,8 +35,6 @@ class ElectionAdmin(admin.ModelAdmin):
 
     readonly_fields = ('cree_le', 'modifie_le')
 
-    filter_horizontal = ('electeurs',)
-
     fieldsets = (
         ('Identification', {
             'fields': ('titre', 'description', 'annee_academique'),
@@ -40,15 +48,13 @@ class ElectionAdmin(admin.ModelAdmin):
         ('Statut', {
             'fields': ('statut',),
         }),
-        ('Liste électorale', {
-            'fields': ('electeurs',),
-            'classes': ('collapse',),
-        }),
         ('Métadonnées', {
             'fields': ('cree_le', 'modifie_le'),
             'classes': ('collapse',),
         }),
     )
+
+    inlines = [InscriptionElectoraleInline]
 
     @admin.display(description="Statut", ordering='statut')
     def statut_badge(self, obj):
@@ -71,3 +77,20 @@ class ElectionAdmin(admin.ModelAdmin):
     @admin.display(description="Électeurs")
     def nombre_electeurs_affiche(self, obj):
         return obj.nombre_electeurs
+
+
+@admin.register(InscriptionElectorale)
+class InscriptionElectoraleAdmin(admin.ModelAdmin):
+    """Admin autonome pour gérer les inscriptions électorales."""
+
+    list_display = ('etudiant', 'election', 'a_vote', 'inscrit_le')
+    list_filter = ('a_vote', 'election')
+    search_fields = (
+        'etudiant__username',
+        'etudiant__matricule',
+        'etudiant__last_name',
+        'election__titre',
+    )
+    autocomplete_fields = ('etudiant', 'election')
+    readonly_fields = ('inscrit_le',)
+    ordering = ('election', 'etudiant__username')
