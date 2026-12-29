@@ -1,13 +1,3 @@
-"""
-Import des étudiants depuis un fichier CSV ou Excel.
-
-Deux étapes, volontairement séparées :
-  1. lire_fichier()        : transforme le fichier en tableau pandas (DataFrame)
-  2. importer_etudiants()  : crée les comptes et les inscriptions, et renvoie un rapport
-
-Colonnes attendues (l'ordre n'a pas d'importance, les accents et majuscules non plus) :
-  matricule (obligatoire), nom (obligatoire), prenom, email, filiere
-"""
 import io
 import re
 import unicodedata
@@ -91,13 +81,7 @@ def lire_fichier(fichier):
 
 
 def importer_etudiants(df, election=None):
-    """
-    Crée les comptes étudiants (rôle « étudiant ») et, si une élection est donnée,
-    les inscrit sur sa liste électorale. Un étudiant déjà existant (même matricule)
-    n'est jamais dupliqué : on l'inscrit seulement.
-
-    Renvoie un rapport (dictionnaire) pour l'affichage.
-    """
+   
     rapport = {
         "lignes": len(df),
         "crees": 0,
