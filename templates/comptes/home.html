@@ -5,7 +5,11 @@
 <p>Rôle : {{ user.get_role_display }}</p>
 
 {% if user.is_admin %}
-  <a href="/admin/" class="btn btn-outline-dark mb-3"> Admin Django</a>
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <a href="{% url 'elections:gestion' %}" class="btn btn-dark">Gérer les élections</a>
+    <a href="{% url 'importer_etudiants' %}" class="btn btn-outline-dark">Importer des étudiants</a>
+    <a href="/admin/" class="btn btn-outline-dark">Admin Django</a>
+  </div>
 {% endif %}
 
 <h3 class="mt-3">Élections</h3>
