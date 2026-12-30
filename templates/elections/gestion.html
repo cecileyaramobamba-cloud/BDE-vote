@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Gestion des élections{% endblock %}
+{% block content %}
+<h2>Gestion des élections</h2>
+<p class="text-muted">
+  Cycle : Brouillon → Campagne → Vote ouvert → Vote fermé → Résultats publiés.
+  Chaque bouton fait avancer l'élection d'une seule étape.
+</p>
+
+<div class="mb-3 d-flex flex-wrap gap-2">
+  <a href="{% url 'importer_etudiants' %}" class="btn btn-outline-dark btn-sm">Importer des étudiants</a>
+  <a href="{% url 'admin:elections_election_add' %}" class="btn btn-outline-dark btn-sm">Créer une élection</a>
+  <a href="{% url 'admin:campagnes_listecandidate_changelist' %}" class="btn btn-outline-dark btn-sm">Listes candidates</a>
+</div>
+
+{% for l in lignes %}
+  {% with e=l.election %}
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+          <h5 class="mb-1">{{ e.titre }} <small class="text-muted">({{ e.annee_academique }})</small></h5>
+          <span class="badge bg-secondary">{{ e.get_statut_display }}</span>
+        </div>
+        {% if l.action %}
+          <form method="post" action="{% url 'elections:changer_statut' e.pk l.action %}" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary btn-sm"
+              {% if l.confirmer %}onclick="return confirm('{{ l.libelle }} : confirmer ?');"{% endif %}>
+              {{ l.libelle }}
+            </button>
+          </form>
+        {% endif %}
+      </div>
+
+      <div class="row text-center mt-3 g-2">
+        <div class="col-6 col-md-3"><div class="fs-5 fw-bold">{{ e.nombre_electeurs }}</div><small class="text-muted">Inscrits</small></div>
+        <div class="col-6 col-md-3"><div class="fs-5 fw-bold">{{ e.nombre_participants }}</div><small class="text-muted">Ont voté ({{ e.taux_participation }} %)</small></div>
+        <div class="col-6 col-md-3"><div class="fs-5 fw-bold">{{ l.listes_validees }} / {{ l.listes_total }}</div><small class="text-muted">Listes validées</small></div>
+        <div class="col-6 col-md-3"><div class="fs-6">{{ e.date_debut_vote|date:"d/m/Y H:i" }}<br>→ {{ e.date_fin_vote|date:"d/m/Y H:i" }}</div><small class="text-muted">Plage de vote</small></div>
+      </div>
+
+      {% if e.resultats_disponibles %}
+        <a href="{% url 'resultats:resultats' e.pk %}" class="btn btn-info btn-sm mt-3">Voir les résultats</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endwith %}
+{% empty %}
+  <p class="text-muted">Aucune élection. Créez-en une avec le bouton ci-dessus.</p>
+{% endfor %}
+{% endblock %}
