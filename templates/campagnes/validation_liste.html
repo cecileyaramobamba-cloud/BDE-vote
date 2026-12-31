@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Validations · BDE-Vote{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="h3 mb-0">Listes et programmes</h1>
+  <a class="btn btn-primary" href="{% url 'campagnes:creer_liste' %}">Créer une liste</a>
+</div>
+
+{% if candidatures %}
+  <div class="table-responsive card shadow-sm">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Liste</th><th>Élection</th><th>Directeur</th><th>Liste</th><th>Programme</th><th class="text-end">Action</th></tr>
+      </thead>
+      <tbody>
+        {% for c in candidatures %}
+          <tr>
+            <td>{{ c.nom_liste }}{% if c.a_traiter %} <span class="badge text-bg-warning">À traiter</span>{% endif %}</td>
+            <td>{{ c.election }}</td>
+            <td>{{ c.directeur.get_full_name|default:c.directeur.username }}</td>
+            <td><span class="badge text-bg-secondary">{{ c.get_statut_display }}</span></td>
+            <td>
+              {% if c.programme %}<span class="badge text-bg-info">{{ c.programme.get_statut_display }}</span>
+              {% else %}<span class="text-muted small">Pas encore écrit</span>{% endif %}
+            </td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-primary" href="{% url 'campagnes:valider_candidature' c.pk %}">Liste</a>
+              {% if c.programme %}
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'campagnes:valider_programme' c.programme.pk %}">Programme</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="alert alert-secondary" role="status">Aucune liste pour le moment. Créez la première avec le compte d'un directeur de campagne.</div>
+{% endif %}
+{% endblock %}

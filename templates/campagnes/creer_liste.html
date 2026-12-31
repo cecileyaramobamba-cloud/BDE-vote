@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Créer une liste · BDE-Vote{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <h1 class="h3 mb-3">Créer une liste</h1>
+    <form method="post" class="card card-body shadow-sm" novalidate>
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for champ in form %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+          {{ champ }}
+          <div class="text-danger small">{{ champ.errors }}</div>
+        </div>
+      {% endfor %}
+      <p class="form-text">Le directeur doit déjà avoir un compte avec le rôle « directeur ».</p>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Créer la liste</button>
+        <a class="btn btn-outline-secondary" href="{% url 'campagnes:validation_liste' %}">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

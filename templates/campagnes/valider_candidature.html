@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Validation · {{ candidature.nom_liste }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h1 class="h3 mb-0">Liste · {{ candidature.nom_liste }}</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'campagnes:validation_liste' %}">Retour</a>
+</div>
+
+<div class="card card-body shadow-sm mb-4">
+  <p class="mb-1"><strong>Élection :</strong> {{ candidature.election }}</p>
+  <p class="mb-1"><strong>Directeur :</strong> {{ candidature.directeur.get_full_name|default:candidature.directeur.username }}</p>
+  <p class="mb-1"><strong>Statut actuel :</strong> {{ candidature.get_statut_display }}</p>
+  <p class="mb-3"><strong>Slogan :</strong> {{ candidature.slogan|default:"—" }}</p>
+  {% if candidature.logo %}
+    <img src="{{ candidature.logo.url }}" alt="Logo de la liste" class="rounded border mb-3" style="width:96px;height:96px;object-fit:cover;">
+  {% endif %}
+  <h2 class="h6 text-muted">Membres</h2>
+  <ul class="mb-0">
+    {% for m in membres %}<li>{{ m.nom }}{% if m.role_liste %} · {{ m.role_liste }}{% endif %}</li>
+    {% empty %}<li class="text-muted">Aucun membre renseigné.</li>{% endfor %}
+  </ul>
+</div>
+
+<form method="post" class="card card-body shadow-sm" novalidate>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for champ in form %}
+    <div class="mb-3">
+      <label class="form-label" for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+      {{ champ }}
+      <div class="text-danger small">{{ champ.errors }}</div>
+    </div>
+  {% endfor %}
+  <button type="submit" class="btn btn-success align-self-start">Enregistrer la décision</button>
+</form>
+{% endblock %}

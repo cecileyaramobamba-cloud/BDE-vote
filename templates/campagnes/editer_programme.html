@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Programme · {{ candidature.nom_liste }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-0">Programme · {{ candidature.nom_liste }}</h1>
+    <div class="text-muted small">
+      Statut : {% if programme %}{{ programme.get_statut_display }}{% else %}pas encore écrit{% endif %}
+    </div>
+  </div>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'campagnes:espace_directeur' %}">Retour</a>
+</div>
+
+{% if programme and programme.statut == "a_corriger" and programme.commentaire_admin %}
+  <div class="alert alert-warning" role="alert">
+    <strong>Correction demandée par l'administrateur :</strong><br>{{ programme.commentaire_admin }}
+  </div>
+{% endif %}
+
+{% if verrouille %}
+  <div class="alert alert-info" role="status">Le vote est ouvert : le programme est verrouillé et ne peut plus être modifié.</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="card card-body shadow-sm" novalidate>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}
+    <div class="mb-3">
+      <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+      {% if field.name == "document_pdf" %}<div class="form-text">Fichier PDF de 5 Mo au maximum.</div>{% endif %}
+      {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+    </div>
+  {% endfor %}
+
+  {% if not verrouille %}
+    <div class="d-flex flex-wrap gap-2">
+      <button type="submit" name="action" value="save" class="btn btn-outline-primary">Enregistrer le brouillon</button>
+      <button type="submit" name="action" value="submit" class="btn btn-success">Soumettre à validation</button>
+    </div>
+  {% endif %}
+</form>
+{% endblock %}

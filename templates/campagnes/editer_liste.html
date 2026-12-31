@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Fiche · {{ candidature.nom_liste }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-0">Fiche de la liste</h1>
+    <div class="text-muted small">Statut : {{ candidature.get_statut_display }}</div>
+  </div>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'campagnes:espace_directeur' %}">Retour</a>
+</div>
+
+{% if verrouillee %}
+  <div class="alert alert-info" role="status">Le vote est ouvert : la fiche n'est plus modifiable.</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <fieldset {% if verrouillee %}disabled{% endif %}>
+    <div class="card card-body shadow-sm mb-4">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="{{ form.nom_liste.id_for_label }}">{{ form.nom_liste.label }}</label>
+          {{ form.nom_liste }}<div class="text-danger small">{{ form.nom_liste.errors }}</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="{{ form.slogan.id_for_label }}">{{ form.slogan.label }}</label>
+          {{ form.slogan }}<div class="text-danger small">{{ form.slogan.errors }}</div>
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="{{ form.logo.id_for_label }}">{{ form.logo.label }}</label>
+          {{ form.logo }}
+          <div class="form-text">Image de 2 Mo au maximum.</div>
+          <div class="text-danger small">{{ form.logo.errors }}</div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="h5">Membres de la liste</h2>
+    {{ formset.management_form }}
+    {{ formset.non_form_errors }}
+    {% for f in formset %}
+      <div class="card card-body shadow-sm mb-2">
+        {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+        {{ f.non_field_errors }}
+        <div class="row g-2">
+          <div class="col-md-4">
+            <label class="form-label" for="{{ f.nom.id_for_label }}">{{ f.nom.label }}</label>
+            {{ f.nom }}<div class="text-danger small">{{ f.nom.errors }}</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="{{ f.role_liste.id_for_label }}">{{ f.role_liste.label }}</label>
+            {{ f.role_liste }}<div class="text-danger small">{{ f.role_liste.errors }}</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="{{ f.photo.id_for_label }}">{{ f.photo.label }}</label>
+            {{ f.photo }}<div class="text-danger small">{{ f.photo.errors }}</div>
+          </div>
+        </div>
+        {% if f.instance.pk %}
+          <div class="form-check mt-2">
+            {{ f.DELETE }}
+            <label class="form-check-label" for="{{ f.DELETE.id_for_label }}">Retirer ce membre</label>
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+    <p class="form-text">Pour ajouter d'autres membres, enregistrez : deux lignes vides apparaissent à chaque fois.</p>
+  </fieldset>
+
+  {% if not verrouillee %}
+    <button type="submit" class="btn btn-primary">Enregistrer la fiche</button>
+  {% endif %}
+</form>
+{% endblock %}

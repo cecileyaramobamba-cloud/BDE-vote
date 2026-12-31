@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ candidature.nom_liste }} · BDE-Vote{% endblock %}
+{% block content %}
+<a class="d-inline-block mb-3" href="{% url 'campagnes:liste_publiques' %}">Retour aux listes</a>
+
+<div class="d-flex align-items-center gap-3 mb-4">
+  {% if candidature.logo %}
+    <img src="{{ candidature.logo.url }}" alt="Logo de la liste {{ candidature.nom_liste }}" class="rounded border" style="width:96px;height:96px;object-fit:cover;">
+  {% endif %}
+  <div>
+    <h1 class="h2 mb-1">{{ candidature.nom_liste }}</h1>
+    {% if candidature.slogan %}<p class="lead mb-0">{{ candidature.slogan }}</p>{% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <h2 class="h4">Programme</h2>
+    {% if programme %}
+      <h3 class="h6 text-muted">Résumé</h3>
+      <p>{{ programme.resume }}</p>
+      <h3 class="h6 text-muted">Axes</h3>
+      <p style="white-space: pre-line;">{{ programme.axes }}</p>
+      {% if programme.document_pdf %}
+        <a class="btn btn-outline-primary" href="{{ programme.document_pdf.url }}" target="_blank" rel="noopener">Lire le programme complet (PDF)</a>
+      {% endif %}
+    {% else %}
+      <p class="text-muted">Le programme de cette liste n'est pas encore publié.</p>
+    {% endif %}
+  </div>
+  <div class="col-lg-5">
+    <h2 class="h4">Membres de la liste</h2>
+    <ul class="list-unstyled">
+      {% for m in membres %}
+        <li class="d-flex align-items-center gap-3 mb-2">
+          {% if m.photo %}
+            <img src="{{ m.photo.url }}" alt="Photo de {{ m.nom }}" class="rounded-circle border" style="width:48px;height:48px;object-fit:cover;">
+          {% endif %}
+          <span><strong>{{ m.nom }}</strong>{% if m.role_liste %}<br><span class="text-muted small">{{ m.role_liste }}</span>{% endif %}</span>
+        </li>
+      {% empty %}
+        <li class="text-muted">Aucun membre renseigné.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

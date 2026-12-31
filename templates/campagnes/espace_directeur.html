@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Espace directeur · BDE-Vote{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Espace directeur de campagne</h1>
+
+{% if candidatures %}
+  <div class="list-group shadow-sm">
+    {% for c in candidatures %}
+      <div class="list-group-item p-3">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+          <div>
+            <h2 class="h5 mb-1">{{ c.nom_liste }}</h2>
+            <div class="small text-muted mb-1">{{ c.election }}</div>
+            <div class="small">
+              Liste : <span class="badge text-bg-secondary">{{ c.get_statut_display }}</span>
+              · Programme :
+              {% if c.programme %}
+                <span class="badge text-bg-info">{{ c.programme.get_statut_display }}</span>
+              {% else %}
+                <span class="badge text-bg-light border">Pas encore écrit</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-primary btn-sm" href="{% url 'campagnes:editer_liste' c.pk %}">Fiche de la liste</a>
+            <a class="btn btn-primary btn-sm" href="{% url 'campagnes:editer_programme' c.pk %}">Programme</a>
+            {% if c.statut == "brouillon" or c.statut == "refusee" %}
+              <form method="post" action="{% url 'campagnes:soumettre_liste' c.pk %}" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success btn-sm">Soumettre la liste</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if c.statut == "refusee" and c.commentaire_admin %}
+          <div class="alert alert-warning mt-3 mb-0 py-2 small"><strong>Liste refusée :</strong> {{ c.commentaire_admin }}</div>
+        {% endif %}
+        {% if c.programme and c.programme.statut == "a_corriger" and c.programme.commentaire_admin %}
+          <div class="alert alert-warning mt-3 mb-0 py-2 small"><strong>Correction demandée sur le programme :</strong> {{ c.programme.commentaire_admin }}</div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="alert alert-info" role="status">Aucune liste n'est encore associée à votre compte. L'administrateur doit d'abord la créer.</div>
+{% endif %}
+{% endblock %}

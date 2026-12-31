@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Validation · {{ programme.candidature.nom_liste }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <h1 class="h3 mb-0">Programme · {{ programme.candidature.nom_liste }}</h1>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'campagnes:validation_liste' %}">Retour</a>
+</div>
+
+<div class="card card-body shadow-sm mb-4">
+  <p class="text-muted small mb-2">Statut actuel : {{ programme.get_statut_display }}</p>
+  <h2 class="h6 text-muted">Résumé</h2>
+  <p>{{ programme.resume }}</p>
+  <h2 class="h6 text-muted">Axes</h2>
+  <p style="white-space: pre-line;">{{ programme.axes }}</p>
+  {% if programme.document_pdf %}
+    <a class="btn btn-outline-primary btn-sm align-self-start" href="{{ programme.document_pdf.url }}" target="_blank" rel="noopener">Voir le PDF</a>
+  {% endif %}
+</div>
+
+<form method="post" class="card card-body shadow-sm" novalidate>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for champ in form %}
+    <div class="mb-3">
+      <label class="form-label" for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+      {{ champ }}
+      <div class="text-danger small">{{ champ.errors }}</div>
+    </div>
+  {% endfor %}
+  <button type="submit" class="btn btn-success align-self-start">Enregistrer la décision</button>
+</form>
+{% endblock %}
