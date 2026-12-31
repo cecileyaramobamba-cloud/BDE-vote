@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Créer une liste - BDE-Vote{% endblock %}
+
+{% block content %}
+
+<div class="container">
+    <h2>Créer une liste candidate</h2>
+
+    <p class="text-muted">
+        Enregistrez une nouvelle liste pour une élection.
+    </p>
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            Informations de la liste
+        </div>
+
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit" class="btn btn-primary">
+                    Créer la liste
+                </button>
+
+                <a href="{% url 'campagnes:validation_liste' %}"
+                   class="btn btn-secondary">
+                    Annuler
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

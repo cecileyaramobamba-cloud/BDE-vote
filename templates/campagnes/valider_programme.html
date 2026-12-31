@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Examen du programme - BDE-Vote{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- En-tête -->
+    <div class="rounded-4 p-4 text-white mb-4"
+         style="background: linear-gradient(135deg, #102a56, #2563eb);">
+
+        <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-file-earmark-check" style="font-size: 50px;"></i>
+
+            <div>
+                <h2 class="text-white fw-bold mb-1">Examen du programme électoral</h2>
+                <p class="mb-0">Évaluez les propositions de cette liste candidate.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste candidate -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="bi bi-people-fill me-2"></i>
+            Liste candidate
+        </div>
+
+        <div class="card-body p-4">
+            <h4 class="fw-bold text-primary">{{ programme.liste.nom }}</h4>
+
+            <p class="text-muted mb-2">
+                {{ programme.liste.slogan|default:"Aucun slogan renseigné." }}
+            </p>
+
+            <div class="small text-muted">
+                <i class="bi bi-person-fill me-1"></i>
+                Directeur : {{ programme.liste.directeur.username }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Résumé -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="bi bi-card-text me-2"></i>
+            Présentation générale
+        </div>
+
+        <div class="card-body p-4">
+            {% if programme.resume %}
+                <p class="mb-0" style="white-space: pre-line;">
+                    {{ programme.resume }}
+                </p>
+            {% else %}
+                <p class="text-muted mb-0">Aucun résumé renseigné.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Axes -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="bi bi-list-check me-2"></i>
+            Axes et propositions
+        </div>
+
+        <div class="card-body p-4">
+            {% if programme.axes %}
+                <p class="mb-0" style="white-space: pre-line;">
+                    {{ programme.axes }}
+                </p>
+            {% else %}
+                <p class="text-muted mb-0">Aucun axe renseigné.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Document PDF -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="bi bi-file-pdf me-2"></i>
+            Document du programme
+        </div>
+
+        <div class="card-body p-4">
+            {% if programme.document_pdf %}
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <div>
+                        <i class="bi bi-file-earmark-pdf text-danger fs-2 me-2"></i>
+                        Document PDF disponible
+                    </div>
+
+                    <a href="{{ programme.document_pdf.url }}"
+                       target="_blank"
+                       class="btn btn-outline-primary">
+                        <i class="bi bi-eye me-2"></i>
+                        Consulter le PDF
+                    </a>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">Aucun document PDF fourni.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Décision -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="bi bi-shield-check me-2"></i>
+            Décision administrative
+        </div>
+
+        <div class="card-body p-4">
+
+            <form method="post">
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <div class="form-text">{{ field.help_text }}</div>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Après examen, vous pourrez enregistrer votre décision concernant ce programme.
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Enregistrer la décision
+                    </button>
+
+                    <a href="{% url 'campagnes:validation_liste' %}"
+                       class="btn btn-outline-secondary">
+                        Retour
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Détails de la liste - BDE-Vote{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- Bouton retour -->
+    <a href="{% url 'campagnes:liste_publiques' %}"
+       class="btn btn-outline-primary mb-4">
+        <i class="bi bi-arrow-left"></i> Retour aux listes
+    </a>
+
+    <!-- En-tête -->
+    <div class="rounded-4 p-4 p-md-5 text-white mb-4"
+         style="background: linear-gradient(135deg, #102a56, #2563eb);">
+
+        <div class="d-flex align-items-center gap-3">
+            <div class="rounded-3 p-3 bg-white bg-opacity-25">
+                <i class="bi bi-people-fill fs-1"></i>
+            </div>
+
+            <div>
+                <span class="badge bg-success mb-2">Liste validée</span>
+                <h1 class="text-white fw-bold mb-1">{{ liste.nom }}</h1>
+                <p class="mb-0">{{ liste.slogan|default:"Ensemble pour notre BDE" }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Informations générales -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center p-4">
+                    <i class="bi bi-person-badge text-primary fs-1"></i>
+                    <h6 class="text-muted mt-3">Directeur</h6>
+                    <h5 class="fw-bold">{{ liste.directeur.username }}</h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center p-4">
+                    <i class="bi bi-people text-primary fs-1"></i>
+                    <h6 class="text-muted mt-3">Membres</h6>
+                    <h5 class="fw-bold">{{ liste.nombre_membres }}</h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body text-center p-4">
+                    <i class="bi bi-calendar-event text-primary fs-1"></i>
+                    <h6 class="text-muted mt-3">Élection</h6>
+                    <h5 class="fw-bold">{{ liste.election.annee_academique }}</h5>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Composition de la liste -->
+    <div class="card mb-4">
+
+        <div class="card-header">
+            <i class="bi bi-person-lines-fill me-2"></i>
+            Composition de l'équipe
+        </div>
+
+        <div class="card-body">
+
+            {% for membre in liste.membres.all %}
+
+                <div class="d-flex align-items-center justify-content-between
+                            border-bottom py-3">
+
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-circle p-3"
+                             style="background: #eff6ff;">
+                            <i class="bi bi-person-fill text-primary fs-4"></i>
+                        </div>
+
+                        <div>
+                            <h6 class="fw-bold mb-1">
+                                {{ membre.utilisateur.username }}
+                            </h6>
+                            <small class="text-muted">
+                                {{ membre.get_poste_display }}
+                            </small>
+                        </div>
+                    </div>
+
+                    <span class="badge bg-primary rounded-pill">
+                        {{ membre.ordre }}
+                    </span>
+
+                </div>
+
+            {% empty %}
+
+                <p class="text-muted text-center py-3">
+                    Aucun membre renseigné.
+                </p>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+    <!-- Programme électoral -->
+    <div class="card">
+
+        <div class="card-header">
+            <i class="bi bi-file-earmark-text me-2"></i>
+            Programme électoral
+        </div>
+
+        <div class="card-body">
+
+            {% if liste.programme %}
+
+                <h5 class="fw-bold text-primary">Présentation</h5>
+
+                <p>
+                    {{ liste.programme.resume|default:"Aucun résumé disponible." }}
+                </p>
+
+                <hr>
+
+                <h5 class="fw-bold text-primary">Nos axes de travail</h5>
+
+                <div class="bg-light rounded-3 p-3 mb-3">
+                    {{ liste.programme.axes|default:"Aucun axe renseigné."|linebreaks }}
+                </div>
+
+                {% if liste.programme.document_pdf %}
+                    <a href="{{ liste.programme.document_pdf.url }}"
+                       target="_blank"
+                       class="btn btn-primary">
+                        <i class="bi bi-file-pdf me-2"></i>
+                        Consulter le programme PDF
+                    </a>
+                {% endif %}
+
+            {% else %}
+
+                <div class="text-center py-4">
+                    <i class="bi bi-file-earmark-x text-muted fs-1"></i>
+                    <p class="text-muted mt-2">
+                        Aucun programme disponible.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
