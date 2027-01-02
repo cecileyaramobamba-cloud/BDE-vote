@@ -17,7 +17,7 @@ __pycache__/
 # Fichiers secrets
 .env
 .env.*
-
+!.env.example
 # Fichiers système
 .DS_Store
 Thumbs.db
